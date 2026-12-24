@@ -1,0 +1,8 @@
+torch==2.15.0
+torchgeo==0.10.1
+matplotlib==3.11.2
+numpy==2.5.5
+onnx==1.23.2
+onnxruntime==1.32.0
+# not imported directly, but torch.onnx.export needs it
+onnxscript==0.7.2

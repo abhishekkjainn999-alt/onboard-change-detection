@@ -1,0 +1,15 @@
+# environment and caches
+.venv/
+__pycache__/
+
+# dataset (about 1.3 GB on disk, downloaded automatically by train.py)
+data/
+
+# checkpoints: only the trained v2 model is published
+*.pt
+checkpoints/*
+!checkpoints/v2_norm_sqrtw_cosine.pt
+
+# personal learning scripts and scratch output
+lesson*.py
+oscd_sample0.png
