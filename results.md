@@ -14,3 +14,42 @@ Train: 11 OSCD cities, 559 patches of 96x96 | Model: SiamUNet (FC-Siam-diff), 48
 ## Takeaways
 - v1 → v2: class weight too strong was the main problem; cosine LR fixed epoch-to-epoch instability.
 - False alarms are confident (precision does not rise with threshold) → need to look at maps.
+
+
+## Whole-city comparison (fair, threshold 0.4, v2 checkpoint)
+
+| City | Dates | Differencing F1 | Network F1 |
+|---|---|---|---|
+| mumbai | Nov 2015 → Mar 2018 | 0.251 | 0.437 |
+| rennes | Aug 2015 → Jun 2017 | 0.399 | 0.490 |
+| bordeaux | May 2016 → Oct 2017 | 0.132 | 0.098 |
+| **all 3 pooled** | | **0.258** (P 0.18, R 0.43) | **0.270** (P 0.19, R 0.50) |
+
+## Takeaways
+- Network wins clearly on same-season pairs (Mumbai +0.19, Rennes +0.09), loses on Bordeaux (spring vs autumn).
+- Hypothesis: false alarms come from seasonal vegetation change near buildings. To check: bordeaux.png false alarms on fields/trees?
+- Network output is spatially smoother (blobby) than differencing (speckled).
+
+
+
+## TEST SET (10 unseen cities, v2 checkpoint, threshold 0.4 fixed from val)
+
+| City | Dates | Change % | Diff F1 | Net F1 |
+|---|---|---|---|---|
+| valencia | Jul 2016 → Nov 2017 | 0.44 | 0.033 | 0.011 |
+| montpellier | Aug 2015 → Oct 2017 | 6.79 | 0.552 | 0.567 |
+| lasvegas | Aug 2015 → Feb 2018 | 7.67 | 0.653 | 0.687 |
+| dubai | Dec 2015 → Mar 2018 | 9.92 | 0.385 | 0.509 |
+| rio | Apr 2016 → Oct 2017 | 5.69 | 0.316 | 0.458 |
+| norcia | Jul 2015 → Oct 2017 | 1.32 | 0.035 | 0.200 |
+| brasilia | Sep 2015 → Oct 2017 | 2.58 | 0.213 | 0.418 |
+| chongqing | Apr 2017 → Apr 2018 | 7.21 | 0.389 | 0.595 |
+| saclay_w | Mar 2016 → Aug 2017 | 1.14 | 0.021 | 0.238 |
+| milano | Dec 2016 → Jan 2018 | 0.80 | 0.160 | 0.597 |
+| **pooled** | | | **0.386** (P 0.39, R 0.38) | **0.407** (P 0.29, R 0.71) |
+
+## Takeaways
+- Network beats differencing on 9/10 unseen cities; pooled +0.021.
+- Valencia failure: scene-wide false alarms from global illumination shift (Jul vs Nov); rank-based differencing immune.
+- Season alone does not explain failures (saclay_w, norcia change season but network wins).
+- Next: v3 = per-date photometric augmentation, selected on val.
