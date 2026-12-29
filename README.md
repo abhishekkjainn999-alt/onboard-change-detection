@@ -17,6 +17,19 @@ Detects urban change between two Sentinel-2 satellite images, using a model smal
 
 ## Results
 
+![Change detection on Milano (unseen test city)](figures/test/milano.png)
+
+## Results (OSCD test set: 10 cities never used for training or tuning)
+
+| Method | F1 | Precision | Recall |
+|---|---|---|---|
+| Image differencing (classical baseline) | 0.386 | 0.39 | 0.38 |
+| **Siamese U-Net (ours, 485k params, 1.9 MB)** | **0.407** | 0.29 | 0.71 |
+
+- Beats the classical baseline on **9 of 10** unseen cities (e.g. Milano 0.16 → 0.60).
+- Known failure: scene-wide false alarms when the two dates differ strongly in illumination (Valencia).
+- Full experiment log: [results.md](results.md)
+
 F1 on the full image of each held-out city, at threshold 0.4. "Differencing" is a simple baseline that marks the 5% of pixels that changed most.
 
 | City (never trained on) | Differencing F1 | Network F1 |
