@@ -11,7 +11,7 @@ torch.manual_seed(0)
 device = "cuda" if torch.cuda.is_available() else "cpu"
 EPOCHS, BATCH, LR = 50, 16, 1e-3
 VAL_REGIONS = ["mumbai", "bordeaux", "rennes"]
-RUN_NAME = "v2_norm_sqrtw_cosine"          # change this for every experiment
+RUN_NAME = "v3_photometric"          # change this for every experiment
 
 # ---------- data ----------
 train_ds = OSCDPatches(exclude=VAL_REGIONS)
@@ -43,13 +43,22 @@ scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=EPOCHS)
 
 
 def augment(images, masks):
-    """Random flips and 90-degree rotations, applied identically to images and masks."""
-    if torch.rand(1) < 0.5:
-        images, masks = images.flip(-1), masks.flip(-1)
-    if torch.rand(1) < 0.5:
-        images, masks = images.flip(-2), masks.flip(-2)
-    k = int(torch.randint(0, 4, (1,)))
-    return images.rot90(k, dims=(-2, -1)), masks.rot90(k, dims=(-2, -1))
+    if torch.rand(1)<0.5:
+        images,masks=images.flip(-1),masks.flip(-1)
+    if torch.rand(1)<0.5:
+        images,masks=images.flip(-2),masks.flip(-2)
+    k=int(torch.randint(0,4,(1,)))
+    images,masks=images.rot90(k,dims=(-2,-1)),masks.rot90(k,dims=(-2,-1))
+
+    B=images.shape[0]
+    dev=images.device
+    gain=torch.empty(B,2,1,1,1,device=dev).uniform_(0.8,1.2)
+    band=torch.empty(B,2,13,1,1,device=dev).uniform_(0.95,1.05)
+    bias=torch.empty(B,2,1,1,1,device=dev).uniform_(-0.02,0.02)
+    apply=(torch.rand(B,1,1,1,1,device=dev)<0.8).float()
+    jittered=images*gain*band+bias
+    images=apply*jittered+(1-apply)*images
+    return images,masks
 
 
 def evaluate(model, loader, threshold=0.5):

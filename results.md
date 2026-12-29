@@ -10,6 +10,7 @@ Train: 11 OSCD cities, 559 patches of 96x96 | Model: SiamUNet (FC-Siam-diff), 48
 | 2026-12-09 | differencing | classical baseline, top-5% threshold | ~0.26 (avg of 3 cities) | | | no learning |
 | 2026-12-18 | v1 | weighted BCE (pos_weight 41), Adam 1e-3, flips/rot90, 50 epochs | 0.192 | ~0.10 | ~0.73 | flags almost everything; F1 unstable between epochs |
 | 2026-12-22 | v2 | + per-band normalisation, pos_weight √41 ≈ 6.4, cosine LR | 0.283 (0.286 @ t=0.4) | 0.21 | 0.44 | stable; peak before epoch 40 (mild overfitting); P ~0.20 at every threshold |
+| 2026-12-29 | v3 | v2 + per-date photometric aug (gain 0.8–1.2, band 0.95–1.05, bias ±0.02, p=0.8) | 0.263 (t=0.5) | 0.26 | 0.26 | LOST to v2 on val; more cautious (P up, R down) |
 
 ## Takeaways
 - v1 → v2: class weight too strong was the main problem; cosine LR fixed epoch-to-epoch instability.
@@ -53,3 +54,23 @@ Train: 11 OSCD cities, 559 patches of 96x96 | Model: SiamUNet (FC-Siam-diff), 48
 - Valencia failure: scene-wide false alarms from global illumination shift (Jul vs Nov); rank-based differencing immune.
 - Season alone does not explain failures (saclay_w, norcia change season but network wins).
 - Next: v3 = per-date photometric augmentation, selected on val.
+
+
+## v3 whole-city validation (threshold 0.5)
+
+| City | Differencing F1 | v2 F1 | v3 F1 |
+|---|---|---|---|
+| mumbai | 0.251 | 0.437 | 0.328 |
+| rennes | 0.399 | 0.490 | 0.497 |
+| bordeaux | 0.132 | 0.098 | 0.112 |
+| **pooled** | **0.258** | **0.270** | 0.265 |
+
+Decision: v3 NOT selected (pooled val 0.265 < 0.270). v2 remains the main model.
+
+## v3 test set (run after v3 had lost on val; for the record only, NOT used for selection)
+Pooled F1 0.411 (P 0.31, R 0.60) vs v2 0.407. Difference within noise. Valencia 0.012 (v2 0.011): photometric aug did not fix it.
+
+## Takeaways
+- Photometric augmentation (±20%) makes the model more conservative but does not improve F1 on val.
+- Valencia failure is NOT explained by a moderate brightness shift → needs a different diagnosis.
+- Lesson: decide on val, test once. Test results must not choose the model.
