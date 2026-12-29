@@ -19,7 +19,7 @@ val_ds   = OSCDPatches(regions=VAL_REGIONS)
 train_loader = DataLoader(train_ds, batch_size=BATCH, shuffle=True)
 val_loader   = DataLoader(val_ds, batch_size=BATCH, shuffle=False)
 
-# ---------- FIX 1: per-band normalisation (training-set statistics only) ----------
+
 all_train = torch.stack(train_ds.images)                   # (N, 2, 13, 96, 96)
 mean = all_train.mean(dim=(0, 1, 3, 4)).view(13, 1, 1).to(device)
 std  = all_train.std(dim=(0, 1, 3, 4)).view(13, 1, 1).to(device)
@@ -38,7 +38,7 @@ print(f"Change pixels: {100 * n_change / n_total:.2f}%  ratio {ratio:.1f}  -> po
 model = SiamUNet().to(device)
 loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(pos_weight, device=device))
 optimizer = torch.optim.Adam(model.parameters(), lr=LR)
-# ---------- FIX 3: learning rate slowly decays to ~0 by the last epoch ----------
+
 scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=EPOCHS)
 
 
@@ -67,7 +67,7 @@ def evaluate(model, loader, threshold=0.5):
     return 2 * p * r / (p + r + 1e-8), p, r
 
 
-# ---------- training loop ----------
+
 os.makedirs("checkpoints", exist_ok=True)
 ckpt_path = f"checkpoints/{RUN_NAME}.pt"
 best_f1 = 0.0
@@ -95,7 +95,7 @@ for epoch in range(1, EPOCHS + 1):
     print(f"epoch {epoch:2d}  loss {total_loss / len(train_loader):.3f}  "
           f"val F1 {f1:.3f}  P {p:.2f}  R {r:.2f}{flag}")
 
-# ---------- FIX 4: pick the best threshold for the saved model ----------
+
 model.load_state_dict(torch.load(ckpt_path)["model"])
 print(f"\nBest val F1 at threshold 0.5: {best_f1:.3f}")
 for t in [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:
