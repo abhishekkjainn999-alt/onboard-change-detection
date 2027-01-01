@@ -82,15 +82,14 @@ Pooled F1 0.411 (P 0.31, R 0.60) vs v2 0.407. Difference within noise. Valencia 
 |---|---|---|---|---|---|---|
 | 2026-12-30 | levir_v1 | v2 recipe, in_ch=3, random 256 crops ×4/img, batch 8, 50 ep | 0.845 (t=0.5) | 0.84 | 0.85 | plateau from ep ~34; threshold-insensitive |
 
-Test: _fill in after evaluate_levir_test.py_
-Published reference: FC-Siam-Diff ≈ 0.87 F1 on LEVIR-CD test.
+
 
 ## Takeaways
 - Same model: OSCD val 0.28 vs LEVIR val 0.845 → resolution, 26× more data, cleaner building-only labels, single region (Texas).
 - LEVIR's train/val/test come from one region, so its score says less about worldwide generalisation than OSCD's.
 
 LEVIR-CD TEST (levir_v1, threshold 0.5 from val, 128 pairs, pooled): F1 0.842, IoU 0.727, P 0.86, R 0.83
-Published FC-Siam-Diff: F1 86.85, IoU 76.76, P 91.03, R 83.05 → recall matches, gap is precision (more false alarms).
+Published FC-Siam-Diff (Corley et al. 2024, arXiv:2402.06994): F1 86.31, P 89.53, R 83.31 → recall matches, gap is precision (more false alarms).
 
 ## Takeaways
 - Val 0.845 ≈ test 0.842 → no overfitting to val.
