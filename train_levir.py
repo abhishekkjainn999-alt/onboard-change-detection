@@ -10,8 +10,8 @@ from src.metrics import confusion
 def main():
     torch.manual_seed(0)
     device="cuda" if torch.cuda.is_available() else "cpu"
-    EPOCHS,BATCH,LR=50,8,1e-3
-    RUN_NAME="levir_v1"
+    EPOCHS,BATCH,LR=100,8,1e-3
+    RUN_NAME="levir_v2"
 
     train_ds=LEVIRCrops(split="train")
     val_ds=LEVIRCrops(split="val")

@@ -6,7 +6,7 @@ from src.levir import LEVIRCrops
 from src.model import SiamUNet
 from src.metrics import confusion
 
-CKPT = "checkpoints/levir_v1.pt"
+CKPT = "checkpoints/levir_v2.pt"
 THRESHOLD = 0.5            # chosen on VALIDATION. Do not change based on test results.
 N_FIGURES = 4              # how many example figures to save
 

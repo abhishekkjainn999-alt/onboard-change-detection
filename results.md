@@ -74,3 +74,35 @@ Pooled F1 0.411 (P 0.31, R 0.60) vs v2 0.407. Difference within noise. Valencia 
 - Photometric augmentation (±20%) makes the model more conservative but does not improve F1 on val.
 - Valencia failure is NOT explained by a moderate brightness shift → needs a different diagnosis.
 - Lesson: decide on val, test once. Test results must not choose the model.
+
+
+## LEVIR-CD (0.5 m RGB, Texas; 445 train / 64 val / 128 test pairs)
+
+| Date | Run | What changed | Best val F1 | P | R | Notes |
+|---|---|---|---|---|---|---|
+| 2026-12-30 | levir_v1 | v2 recipe, in_ch=3, random 256 crops ×4/img, batch 8, 50 ep | 0.845 (t=0.5) | 0.84 | 0.85 | plateau from ep ~34; threshold-insensitive |
+
+Test: _fill in after evaluate_levir_test.py_
+Published reference: FC-Siam-Diff ≈ 0.87 F1 on LEVIR-CD test.
+
+## Takeaways
+- Same model: OSCD val 0.28 vs LEVIR val 0.845 → resolution, 26× more data, cleaner building-only labels, single region (Texas).
+- LEVIR's train/val/test come from one region, so its score says less about worldwide generalisation than OSCD's.
+
+LEVIR-CD TEST (levir_v1, threshold 0.5 from val, 128 pairs, pooled): F1 0.842, IoU 0.727, P 0.86, R 0.83
+Published FC-Siam-Diff: F1 86.85, IoU 76.76, P 91.03, R 83.05 → recall matches, gap is precision (more false alarms).
+
+## Takeaways
+- Val 0.845 ≈ test 0.842 → no overfitting to val.
+- Per-image F1 is undefined on no-change images (TP always 0) → use pooled F1; worst-5 list needs truth/pred pixel counts to interpret.
+
+## LEVIR-CD (RGB, 0.5 m; 445 train / 64 val / 128 test pairs)
+
+| Run | What changed | Val F1 | Test F1 | Test IoU | P | R |
+|---|---|---|---|---|---|---|
+| levir_v1 | OSCD v2 recipe, 256x256 crops, 50 epochs | 0.845 | 0.842 | 0.727 | 0.86 | 0.83 |
+| levir_v2 | 100 epochs | 0.857 | 0.853 | 0.744 | 0.86 | 0.84 |
+
+Decision: levir_v2 selected on validation F1.
+- Four of the five lowest-scoring test pairs have no real change, and the model correctly predicts none (F1 is undefined there).
+- The fifth (image 83) has a 230-pixel change that the model misses.
